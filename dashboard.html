@@ -1,0 +1,1879 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title id="pageTitle">Dashboard</title>
+  
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  
+  <!-- Firebase SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+
+  <style>
+    body { margin:0; padding:0; min-height:100vh; background:url('https://i.ibb.co/X1WvTd3/pngtree-white-background-texture-simple-image-555824.jpg') center/cover no-repeat #fff; font-family:Arial,sans-serif; overflow-x:hidden; -webkit-tap-highlight-color:transparent; }
+    header { background:#1e40af; color:white; padding:10px 16px; box-shadow:0 4px 12px rgba(0,0,0,0.25); position:fixed; top:0; left:0; width:100%; z-index:1000; display:flex; align-items:center; justify-content:space-between; box-sizing:border-box; height:60px; }
+    .menu-icon { font-size:2.2rem; cursor:pointer; user-select:none; margin-left:0; padding:6px 12px; border-radius:8px; line-height:1; -webkit-tap-highlight-color:transparent; tap-highlight-color:transparent; }
+    header h1 { margin:0; font-size:1.8rem; font-weight:bold; letter-spacing:1px; flex:1; text-align:center; }
+.search-container { position:sticky; top:60px; background:rgba(255,255,255,0.92); padding:12px 16px; box-shadow:0 2px 8px rgba(0,0,0,0.12); z-index:999; backdrop-filter:blur(6px); display:none; }
+    .search-box { display:flex; align-items:center; max-width:600px; margin:0 auto; background:blue; border-radius:10px; overflow:hidden; box-shadow:0 3px 10px rgba(0,0,0,0.1); }
+        .search-input { flex:1; padding:12px 20px; border:none; font-size:1rem; outline:none; color:#333; }
+    .filter-icon { background:blue; color:white; padding:12px 18px; font-size:1.6rem; cursor:default; transition:none; font-weight:bold; }
+    /* সিম্পল ভোটার কাউন্ট - শুধু সংখ্যা */
+    .voter-stats {
+      max-width: 500px;
+      margin: 80px auto 30px;
+      background: white;
+      border-radius: 20px;
+      padding: 25px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+      border: 1px solid #e2e8f0;
+    }
+    
+    .stats-title {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #1e40af;
+      font-size: 1.5rem;
+      font-weight: 600;
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 15px;
+    }
+    
+    .stat-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 15px;
+      margin-bottom: 10px;
+      border-radius: 16px;
+      background: #f8fafc;
+      transition: all 0.3s;
+    }
+    
+    .stat-row:hover {
+      transform: translateX(5px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    }
+    
+    .stat-row.male { border-left: 5px solid #1e40af; }
+    .stat-row.female { border-left: 5px solid #ec4899; }
+    .stat-row.other { border-left: 5px solid #8b5cf6; }
+    
+    .stat-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.2rem;
+      font-weight: 600;
+    }
+    
+    .stat-label i {
+      width: 35px;
+      height: 35px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+    }
+    
+    .stat-label.male i { background: #1e40af; }
+    .stat-label.female i { background: #ec4899; }
+    .stat-label.other i { background: #8b5cf6; }
+    
+    .stat-number {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    
+    .total-voters {
+      text-align: center;
+      margin-top: 20px;
+      padding: 15px;
+      background: #1e40af;
+      color: white;
+      border-radius: 50px;
+      font-size: 1.3rem;
+      font-weight: 600;
+    }
+    
+    .main-content { padding:70px 20px 20px; }
+    .form-container { max-width:520px; margin:60px auto 40px; background:rgba(255,255,255,0.97); padding:35px 30px; border-radius:20px; box-shadow:0 10px 40px rgba(0,0,0,0.18); display:none; backdrop-filter:blur(12px); }
+    .form-group { margin-bottom:24px; position:relative; }
+    .form-group label { display:block; margin-bottom:8px; font-weight:600; color:#222; font-size:0.95rem; transition:all 0.3s; }
+    .form-group input, .form-group select { width:100%; padding:14px 16px; border:1px solid #ddd; border-radius:10px; font-size:1rem; box-sizing:border-box; transition:all 0.3s; background:#f9f9f9; }
+    .form-group input:focus, .form-group select:focus { border-color:#1e40af; box-shadow:0 0 0 4px rgba(30,64,175,0.15); background:white; outline:none; }
+    .submit-btn { width:100%; padding:16px; background:linear-gradient(135deg, #1e40af, #3b82f6); color:white; border:none; border-radius:12px; font-size:1.15rem; font-weight:600; cursor:pointer; transition:all 0.3s; box-shadow:0 6px 20px rgba(30,64,175,0.3); margin:20px 0; }
+    .submit-btn:hover { transform:translateY(-3px); box-shadow:0 12px 30px rgba(30,64,175,0.4); }
+    
+    /* ভোটার কার্ডের জন্য নতুন স্টাইল */
+    .voter-card {
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 15px;
+      margin-bottom: 12px;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: all 0.3s;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+    
+    .voter-card:hover {
+      border-color: #1e40af;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(30,64,175,0.15);
+    }
+    
+    .voter-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 2px dashed #cbd5e1;
+    }
+    
+    .serial-word {
+      display: flex;
+      gap: 10px;
+    }
+    
+    .serial-badge, .word-badge {
+      background: #1e40af;
+      color: white;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    
+    .word-badge {
+      background: #8b5cf6;
+    }
+    
+    .voter-id-badge {
+      background: #e2e8f0;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    
+    .voter-card-name {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    
+    .gender-tag {
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    
+    .gender-tag.male { background: #dbeafe; color: #1e40af; }
+    .gender-tag.female { background: #fce7f3; color: #ec4899; }
+    .gender-tag.other { background: #ede9fe; color: #8b5cf6; }
+    
+    .voter-card-contact {
+      display: flex;
+      gap: 15px;
+      flex-wrap: wrap;
+      font-size: 0.9rem;
+      color: #475569;
+    }
+    
+    .voter-card-contact span {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    
+    .voter-card-contact i {
+      color: #1e40af;
+      width: 18px;
+    }
+    
+    /* ডিটেলস পেজের জন্য স্টাইল */
+    .details-container {
+      max-width: 600px;
+      margin: 80px auto 20px;
+      background: white;
+      border-radius: 20px;
+      padding: 25px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+    }
+    
+    .details-header {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 20px;
+      padding-bottom: 15px;
+      border-bottom: 2px solid #e2e8f0;
+    }
+    
+    .back-btn {
+      background: #f1f5f9;
+      border: none;
+      width: 45px;
+      height: 45px;
+      border-radius: 12px;
+      color: #1e40af;
+      font-size: 1.3rem;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    
+    .back-btn:hover {
+      background: #1e40af;
+      color: white;
+    }
+    
+    .details-avatar {
+      width: 100px;
+      height: 100px;
+      background: linear-gradient(135deg, #1e40af, #3b82f6);
+      border-radius: 25px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 20px;
+      color: white;
+      font-size: 3rem;
+    }
+    
+    .details-row {
+      display: flex;
+      padding: 12px 0;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    
+    .details-label {
+      width: 130px;
+      font-weight: 600;
+      color: #64748b;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .details-value {
+      flex: 1;
+      font-weight: 500;
+      color: #0f172a;
+    }
+    
+    .details-center-name {
+      text-align: center;
+      background: #f0f4ff;
+      color: #1e40af;
+      padding: 10px 20px;
+      border-radius: 30px;
+      display: inline-block;
+      margin: 15px auto;
+      font-weight: 600;
+    }
+    
+    .action-buttons {
+      display: flex;
+      gap: 10px;
+      margin-top: 25px;
+    }
+    
+    .action-btn {
+      flex: 1;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.3s;
+    }
+    
+    .call-btn {
+      background: #1e40af;
+      color: white;
+    }
+    
+    .call-btn:hover {
+      background: #2563eb;
+      transform: translateY(-2px);
+    }
+    
+    .whatsapp-btn {
+      background: #25D366;
+      color: white;
+    }
+    
+    .whatsapp-btn:hover {
+      background: #20bd5a;
+      transform: translateY(-2px);
+    }
+    
+    .center-item { margin-bottom:15px; border-radius:8px; overflow:hidden; box-shadow:0 2px 10px rgba(0,0,0,0.08); }
+    .center-header { background:#f0f4ff; padding:12px 15px; cursor:pointer; font-weight:bold; color:#1e40af; display:flex; justify-content:space-between; align-items:center; }
+    .center-header:hover { background:#e0eaff; }
+    .center-content { display:none; padding:15px; background:#fff; border-top:1px solid #ddd; }
+    .center-item.open .center-content { display:block; }
+    .no-voter { color:#888; font-style:italic; text-align:center; padding:20px 0; }
+    .empty-center { padding:15px; color:#666; text-align:center; background:#f9f9f9; border-radius:8px; font-style:italic; border:1px dashed #ccc; }
+    .empty-center i { color:#1e40af; margin-right:8px; }
+    .sidebar { position:fixed; top:0; left:-280px; width:280px; height:100%; background:#111827; color:white; transition:left 0.35s ease; z-index:999; box-shadow:4px 0 20px rgba(0,0,0,0.6); overflow-y:auto; }
+    .sidebar.open { left:0; }
+    .sidebar-header { padding:20px 16px; background:#1e293b; font-size:1.4rem; font-weight:bold; border-bottom:1px solid #374151; }
+    .sidebar-item { padding:16px 20px; font-size:1.1rem; cursor:pointer; transition:all 0.2s; border-bottom:1px solid #374151; }
+    .sidebar-item:hover { background:#1e293b; padding-left:28px; }
+    .sidebar-item:last-child { border-bottom:none; }
+    .overlay { position:fixed; inset:0; background:rgba(0,0,0,0.5); opacity:0; visibility:hidden; transition:all 0.35s ease; z-index:998; }
+    .overlay.show { opacity:1; visibility:visible; }
+    .search-results { margin-top:15px; max-height:400px; overflow-y:auto; padding:10px; background:white; border-radius:12px; box-shadow:0 5px 20px rgba(0,0,0,0.15); }
+    .search-result-item { padding:15px; border-bottom:1px solid #eee; cursor:pointer; transition:background 0.2s; border-radius:8px; margin-bottom:5px; }
+    .search-result-item:hover { background:#f0f4ff; transform:translateX(5px); }
+    .search-result-item:last-child { border-bottom:none; margin-bottom:0; }
+    .highlight { background:#ffeb3b; font-weight:bold; padding:2px 4px; border-radius:4px; }
+    .result-name { font-size:1.1rem; font-weight:bold; color:#1e40af; margin-bottom:5px; }
+    .result-details { display:flex; gap:15px; font-size:0.9rem; color:#666; flex-wrap:wrap; }
+    .result-details span { display:flex; align-items:center; gap:5px; }
+    .result-details i { color:#1e40af; width:16px; }
+    .no-results { padding:30px; text-align:center; color:#666; font-size:1.1rem; }
+    .no-results i { font-size:3rem; color:#ccc; margin-bottom:15px; display:block; }
+    .loading-spinner { text-align:center; padding:20px; }
+    .loading-spinner i { font-size:2rem; color:#1e40af; animation: spin 1s linear infinite; }
+    @keyframes spin { 0% { transform:rotate(0deg); } 100% { transform:rotate(360deg); } }
+    
+    /* নতুন কেন্দ্র যোগ ও ডিলেট করার জন্য স্টাইল */
+    .center-management {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    
+    .add-center-link {
+      display: flex;
+      align-items: center;
+    }
+    
+    .add-center-link a {
+      color: #1e40af;
+      text-decoration: none;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 8px 15px;
+      background: #f0f4ff;
+      border-radius: 20px;
+      transition: all 0.3s;
+    }
+    
+    .add-center-link a:hover {
+      background: #e0eaff;
+      transform: translateY(-2px);
+    }
+    
+    .delete-center-btn {
+      background: #fee2e2;
+      color: #dc2626;
+      border: none;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    
+    .delete-center-btn:hover {
+      background: #dc2626;
+      color: white;
+      transform: scale(1.1);
+    }
+    
+    /* কেন্দ্র ডিলেট পপআপ - আপডেটেড সুন্দর ডিজাইন */
+    .center-list-popup {
+      max-width: 550px;
+      width: 95%;
+      background: rgba(255, 255, 255, 0.98);
+      backdrop-filter: blur(15px);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 28px;
+      padding: 25px;
+    }
+    
+    .popup-header {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 25px;
+      padding-bottom: 20px;
+      border-bottom: 2px solid #fee2e2;
+    }
+    
+    .popup-header-icon {
+      width: 60px;
+      height: 60px;
+      background: linear-gradient(135deg, #fee2e2, #fecaca);
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      color: #dc2626;
+    }
+    
+    .popup-header-text h3 {
+      color: #1e293b;
+      font-size: 1.6rem;
+      margin: 0 0 5px 0;
+      font-weight: 700;
+    }
+    
+    .popup-header-text p {
+      color: #64748b;
+      font-size: 0.95rem;
+      margin: 0;
+    }
+    
+    .center-list-container {
+      max-height: 400px;
+      overflow-y: auto;
+      padding-right: 5px;
+      margin-bottom: 20px;
+    }
+    
+    .center-list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 18px;
+      margin-bottom: 10px;
+      background: #f8fafc;
+      border-radius: 18px;
+      transition: all 0.3s;
+      border: 1px solid transparent;
+    }
+    
+    .center-list-item:hover {
+      background: white;
+      border-color: #1e40af;
+      transform: translateX(5px);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.06);
+    }
+    
+    .center-list-info {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      flex: 1;
+    }
+    
+    .center-list-icon {
+      width: 45px;
+      height: 45px;
+      background: linear-gradient(135deg, #1e40af, #3b82f6);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 1.3rem;
+    }
+    
+    .center-list-details {
+      flex: 1;
+    }
+    
+    .center-list-name {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #0f172a;
+      margin-bottom: 4px;
+    }
+    
+    .center-list-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      background: #e0f2fe;
+      color: #0369a1;
+      border-radius: 30px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    
+    .center-list-badge.warning {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+    
+    .center-list-delete {
+      background: white;
+      border: 1px solid #e2e8f0;
+      color: #dc2626;
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    
+    .center-list-delete:hover {
+      background: #dc2626;
+      color: white;
+      border-color: #dc2626;
+      transform: scale(1.1) rotate(5deg);
+    }
+    
+    .popup-footer {
+      display: flex;
+      justify-content: center;
+      margin-top: 15px;
+    }
+    
+    .popup-footer button {
+      background: #f1f5f9;
+      border: none;
+      padding: 12px 35px;
+      border-radius: 40px;
+      font-size: 1rem;
+      font-weight: 600;
+      color: #334155;
+      cursor: pointer;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .popup-footer button:hover {
+      background: #e2e8f0;
+      transform: translateY(-2px);
+    }
+    
+    /* পপআপ স্টাইল */
+    .popup-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.5);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 2000;
+      backdrop-filter: blur(8px);
+    }
+    .popup-overlay.show {
+      display: flex;
+    }
+    .popup-content {
+      background: white;
+      padding: 30px;
+      border-radius: 24px;
+      max-width: 400px;
+      width: 90%;
+      box-shadow: 0 25px 60px rgba(0,0,0,0.3);
+    }
+    .popup-content h3 {
+      color: #1e40af;
+      margin-top: 0;
+      margin-bottom: 20px;
+      text-align: center;
+      font-size: 1.5rem;
+    }
+    .popup-input {
+      width: 100%;
+      padding: 14px 18px;
+      border: 2px solid #e2e8f0;
+      border-radius: 16px;
+      font-size: 1rem;
+      margin-bottom: 25px;
+      box-sizing: border-box;
+      transition: all 0.3s;
+    }
+    .popup-input:focus {
+      border-color: #1e40af;
+      outline: none;
+      box-shadow: 0 0 0 4px rgba(30,64,175,0.15);
+    }
+    .popup-buttons {
+      display: flex;
+      gap: 12px;
+    }
+    .popup-buttons button {
+      flex: 1;
+      padding: 14px;
+      border: none;
+      border-radius: 16px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    .popup-save {
+      background: #1e40af;
+      color: white;
+    }
+    .popup-save:hover {
+      background: #2563eb;
+      transform: translateY(-2px);
+    }
+    .popup-cancel {
+      background: #f1f5f9;
+      color: #334155;
+    }
+    .popup-cancel:hover {
+      background: #e2e8f0;
+    }
+    
+    /* ভোটার লিস্ট টাইটেলের জন্য স্টাইল */
+    .voter-list-title {
+      text-align: center;
+      margin-bottom: 20px;
+      padding: 15px;
+      background: linear-gradient(135deg, #1e40af10, #3b82f610);
+      border-radius: 16px;
+      border-left: 5px solid #1e40af;
+    }
+    .voter-list-title h2 {
+      color: #1e40af;
+      font-size: 2rem;
+      margin: 0 0 5px 0;
+      font-weight: bold;
+    }
+    .voter-list-title p {
+      color: #4b5563;
+      font-size: 1.1rem;
+      margin: 0;
+      font-weight: 500;
+    }
+    .voter-list-title i {
+      color: #1e40af;
+      margin-right: 10px;
+    }
+    
+    /* যোগাযোগ পেজের জন্য স্টাইল */
+    .contact-container {
+      max-width: 600px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 20px;
+      padding: 30px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+    .contact-header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    .contact-header i {
+      font-size: 4rem;
+      color: #1e40af;
+      margin-bottom: 15px;
+    }
+    .contact-header h3 {
+      color: #1e40af;
+      font-size: 1.8rem;
+      margin: 0;
+    }
+    .contact-info {
+      margin: 25px 0;
+    }
+    .contact-item {
+      display: flex;
+      align-items: center;
+      padding: 15px;
+      background: #f8fafc;
+      border-radius: 12px;
+      margin-bottom: 15px;
+      transition: all 0.3s;
+      cursor: pointer;
+    }
+    .contact-item:hover {
+      background: #f0f4ff;
+      transform: translateX(5px);
+    }
+    .contact-icon {
+      width: 50px;
+      height: 50px;
+      background: #1e40af;
+      color: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      margin-right: 15px;
+    }
+    .contact-details {
+      flex: 1;
+    }
+    .contact-details .label {
+      font-size: 0.9rem;
+      color: #666;
+      margin-bottom: 5px;
+    }
+    .contact-details .value {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #1e40af;
+    }
+    .social-links {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      margin-top: 30px;
+    }
+    .social-link {
+      width: 45px;
+      height: 45px;
+      background: #f0f4ff;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #1e40af;
+      font-size: 1.5rem;
+      transition: all 0.3s;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .social-link:hover {
+      background: #1e40af;
+      color: white;
+      transform: translateY(-3px);
+    }
+
+    /* নোটিফিকেশন ব্যানার - প্যাডিং কমানো হয়েছে */
+    .notification-banner {
+      position: fixed;
+      top: 70px;
+      right: -350px;
+      max-width: 320px;
+      background: white;
+      border-radius: 14px;
+      box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+      padding: 10px 15px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      z-index: 9999;
+      transition: right 0.4s ease-in-out;
+      border-left: 5px solid #1e40af;
+    }
+    .notification-banner.show {
+      right: 20px;
+    }
+    .notification-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: #1e40af;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      flex-shrink: 0;
+    }
+    .notification-content {
+      flex: 1;
+    }
+    .notification-title {
+      font-weight: bold;
+      color: #1e40af;
+      margin-bottom: 3px;
+      font-size: 0.95rem;
+    }
+    .notification-message {
+      color: #4b5563;
+      font-size: 0.85rem;
+      line-height: 1.3;
+    }
+    .notification-close {
+      color: #999;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: color 0.3s;
+      flex-shrink: 0;
+    }
+    .notification-close:hover {
+      color: #1e40af;
+    }
+    .notification-banner.success {
+      border-left-color: #10b981;
+    }
+    .notification-banner.success .notification-icon {
+      background: #10b981;
+    }
+    .notification-banner.error {
+      border-left-color: #ef4444;
+    }
+    .notification-banner.error .notification-icon {
+      background: #ef4444;
+    }
+    .notification-banner.warning {
+      border-left-color: #f59e0b;
+    }
+    .notification-banner.warning .notification-icon {
+      background: #f59e0b;
+    }
+    
+    @media (max-width:600px) { 
+      header h1 {font-size:1.3rem;} 
+      .menu-icon {font-size:1.8rem; color:Gold;} 
+      .search-input {font-size:0.95rem;}
+      .result-details { flex-direction:column; gap:5px; }
+      .contact-item { flex-direction: column; text-align: center; }
+      .contact-icon { margin-right: 0; margin-bottom: 10px; }
+      .main-content {
+        padding: 40px 15px 25px;
+      }
+      .voter-list-title {
+        margin-bottom: 20px;
+        margin-top: -8px;
+        padding: 10px;
+      }
+      .center-management { justify-content: center; }
+      .notification-banner {
+        max-width: 260px;
+        padding: 8px 12px;
+      }
+      .notification-banner.show {
+        right: 10px;
+      }
+      .popup-header {
+        flex-direction: column;
+        text-align: center;
+      }
+      .stat-row {
+        flex-direction: column;
+        text-align: center;
+        gap: 10px;
+      }
+      .voter-card-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+      }
+      .details-row {
+        flex-direction: column;
+        gap: 5px;
+      }
+      .details-label {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body data-page="dashboard">
+
+  <header>
+    <div class="menu-icon" id="menuBtn"><i class="fa-solid fa-sliders"></i></div>
+    <h1 id="bannerTitle">Dashboard</h1>
+    <div style="width:44px;"></div>
+  </header>
+
+  <div class="search-container" id="searchBar">
+    <div class="search-box">
+      <input type="text" class="search-input" id="searchInput" placeholder="ভোটার নাম / NID / মোবাইল সার্চ করুন..." autocomplete="off" />
+      <div class="filter-icon" id="searchBtn"><i class="fa-solid fa-magnifying-glass"></i></div>
+    </div>
+    <div id="searchResults" class="search-results" style="display:none;"></div>
+  </div>
+
+  <main>
+    <div id="dashboardContent">
+      
+      <!-- সিম্পল ভোটার স্ট্যাটিস্টিকস - গ্রাফ ছাড়া শুধু সংখ্যা -->
+      <div class="voter-stats" id="voterStats">
+        <div class="stats-title">
+          <i class="fa-solid fa-chart-simple"></i> ভোটার পরিসংখ্যান
+        </div>
+        
+        <div class="stat-row male">
+          <div class="stat-label male">
+            <i class="fa-solid fa-person"></i> পুরুষ
+          </div>
+          <div class="stat-number" id="maleCount">০</div>
+        </div>
+        
+        <div class="stat-row female">
+          <div class="stat-label female">
+            <i class="fa-solid fa-person-dress"></i> মহিলা
+          </div>
+          <div class="stat-number" id="femaleCount">০</div>
+        </div>
+        
+        <div class="stat-row other">
+          <div class="stat-label other">
+            <i class="fa-solid fa-people-group"></i> অন্যান্য
+          </div>
+          <div class="stat-number" id="otherCount">০</div>
+        </div>
+        
+        <div class="total-voters" id="totalVoters">
+          মোট ভোটার: ০ জন
+        </div>
+      </div>
+      
+      <p style="text-align:center; color:#555; margin-top:20px;">সার্চ বা ফিল্টার করে ভোটার খুঁজুন...</p>
+    </div>
+
+    <div class="form-container" id="addVoterForm">
+      <form id="voterForm">
+        <div class="form-group">
+          <label for="word">ওয়ার্ড</label>
+          <select id="word">
+            <option value="">ওয়ার্ড সিলেক্ট করুন</option>
+            <option value="1">1 নং ওয়ার্ড</option>
+            <option value="2">2 নং ওয়ার্ড</option>
+            <option value="3">3 নং ওয়ার্ড</option>
+            <option value="4">4 নং ওয়ার্ড</option>
+            <option value="5">5 নং ওয়ার্ড</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="serial">সিরিয়াল নং</label>
+          <input type="text" id="serial" placeholder="সিরিয়াল নং লিখুন">
+        </div>
+
+        <div class="form-group">
+          <label for="name">ভোটারের নাম</label>
+          <input type="text" id="name" placeholder="পুরো নাম লিখুন" required>
+        </div>
+
+        <div class="form-group">
+          <label for="gender">লিঙ্গ</label>
+          <select id="gender" required>
+            <option value="">লিঙ্গ সিলেক্ট করুন</option>
+            <option value="পুরুষ">পুরুষ</option>
+            <option value="মহিলা">মহিলা</option>
+            <option value="অন্যান্য">অন্যান্য</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="dob">জন্ম তারিখ</label>
+          <input type="text" id="dob" placeholder="01-01-2000">
+        </div>
+
+        <div class="form-group">
+          <label for="voterNo">ভোটার নং</label>
+          <input type="text" id="voterNo" placeholder="ভোটার নং লিখুন">
+        </div>
+
+        <div class="form-group">
+          <label for="mobile">মোবাইল নাম্বার</label>
+          <input type="tel" id="mobile" placeholder="01XXXXXXXXX">
+        </div>
+
+        <div class="form-group">
+          <label for="address">এড্রেস</label>
+          <input type="text" id="address" placeholder="বাসা/গ্রাম/পাড়া লিখুন">
+        </div>
+
+        <div class="form-group">
+          <label for="center">কেন্দ্রের নাম</label>
+          <select id="center">
+            <option value="">কেন্দ্র সিলেক্ট করুন</option>
+          </select>
+          
+          <!-- নতুন কেন্দ্র যোগ ও ডিলেট করার অপশন - ডান পাশে -->
+          <div class="center-management">
+            <div class="add-center-link">
+              <a href="#" id="addCenterLink"><i class="fa-solid fa-plus-circle"></i> নতুন কেন্দ্র যোগ করুন</a>
+            </div>
+            <button class="delete-center-btn" id="deleteCenterBtn" title="কেন্দ্র ডিলেট করুন">
+              <i class="fa-solid fa-trash-can"></i>
+            </button>
+          </div>
+        </div>
+
+        <div style="text-align:center;">
+          <button type="submit" class="submit-btn">সেভ করুন</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="main-content" id="listContent" style="display:none;">
+      <!-- ভোটার লিস্ট এখানে দেখাবে -->
+    </div>
+    
+    <div class="main-content" id="voterDetailsContent" style="display:none;">
+      <!-- ভোটার ডিটেলস এখানে দেখাবে -->
+    </div>
+    
+    <div class="main-content" id="contactContent" style="display:none;">
+      <!-- যোগাযোগ কন্টেন্ট এখানে দেখাবে -->
+    </div>
+  </main>
+
+  <div class="sidebar" id="sidebar">
+    <div class="sidebar-header">মেনু</div>
+    <div class="sidebar-item" data-page="dashboard">হোম পেইজ</div>
+    <div class="sidebar-item" data-page="voter-list">ভোটার লিস্ট দেখুন</div>
+    <div class="sidebar-item" data-page="add-voter">নতুন ভোটার যোগ করুন</div>
+    <div class="sidebar-item" data-page="contact">যোগাযোগ করুন</div>
+    <div class="sidebar-item" onclick="logout()">লগআউট</div>
+  </div>
+
+  <div class="overlay" id="overlay"></div>
+  
+  <!-- নোটিফিকেশন ব্যানার - প্যাডিং কমানো হয়েছে -->
+  <div class="notification-banner" id="notificationBanner">
+    <div class="notification-icon" id="notificationIcon">
+      <i class="fa-solid fa-check"></i>
+    </div>
+    <div class="notification-content">
+      <div class="notification-title" id="notificationTitle">সফল!</div>
+      <div class="notification-message" id="notificationMessage">অপারেশন সফলভাবে সম্পন্ন হয়েছে</div>
+    </div>
+    <div class="notification-close" id="closeNotification">
+      <i class="fa-solid fa-times"></i>
+    </div>
+  </div>
+  
+  <!-- নতুন কেন্দ্র যোগ করার পপআপ -->
+  <div class="popup-overlay" id="centerPopup">
+    <div class="popup-content">
+      <h3><i class="fa-solid fa-school" style="margin-right:10px;"></i>নতুন কেন্দ্র যোগ করুন</h3>
+      <input type="text" id="newCenterName" class="popup-input" placeholder="কেন্দ্রের নাম লিখুন" autocomplete="off">
+      <div class="popup-buttons">
+        <button class="popup-save" id="saveNewCenter"><i class="fa-solid fa-check"></i> সংরক্ষণ করুন</button>
+        <button class="popup-cancel" id="cancelPopup"><i class="fa-solid fa-times"></i> বাতিল</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- কেন্দ্র ডিলেট করার পপআপ - আপডেটেড সুন্দর ডিজাইন -->
+  <div class="popup-overlay" id="deleteCenterPopup">
+    <div class="popup-content center-list-popup">
+      <div class="popup-header">
+        <div class="popup-header-icon">
+          <i class="fa-solid fa-trash-can"></i>
+        </div>
+        <div class="popup-header-text">
+          <h3>কেন্দ্র ডিলেট করুন</h3>
+          <p>যে কেন্দ্র ডিলেট করতে চান সেটি নির্বাচন করুন</p>
+        </div>
+      </div>
+      
+      <div class="center-list-container" id="centerList">
+        <!-- কেন্দ্রের লিস্ট এখানে দেখাবে -->
+      </div>
+      
+      <div class="popup-footer">
+        <button id="cancelDeletePopup"><i class="fa-solid fa-times"></i> বন্ধ করুন</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Firebase Configuration
+    const firebaseConfig = {
+      apiKey: "AIzaSyC_S3tFvl0Hg-smFBh0dWrTZnySQw1Ox64",
+      authDomain: "my-voter-ce4e6.firebaseapp.com",
+      projectId: "my-voter-ce4e6",
+      storageBucket: "my-voter-ce4e6.firebasestorage.app",
+      messagingSenderId: "215596366713",
+      appId: "1:215596366713:web:14d47c4344f5a552e14da8",
+      measurementId: "G-B37HCMXJ6P"
+    };
+
+    // Initialize Firebase
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    // DOM elements
+    const menuBtn = document.getElementById('menuBtn');
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('overlay');
+    const bannerTitle = document.getElementById('bannerTitle');
+    const searchBar = document.getElementById('searchBar');
+    const searchInput = document.getElementById('searchInput');
+    const searchBtn = document.getElementById('searchBtn');
+    const searchResults = document.getElementById('searchResults');
+    const addVoterForm = document.getElementById('addVoterForm');
+    const listContent = document.getElementById('listContent');
+    const voterDetailsContent = document.getElementById('voterDetailsContent');
+    const contactContent = document.getElementById('contactContent');
+    const voterForm = document.getElementById('voterForm');
+    const centerSelect = document.getElementById('center');
+    const voterListDiv = document.getElementById('listContent');
+    
+    // Stats elements
+    const maleCount = document.getElementById('maleCount');
+    const femaleCount = document.getElementById('femaleCount');
+    const otherCount = document.getElementById('otherCount');
+    const totalVoters = document.getElementById('totalVoters');
+    
+    // Notification elements
+    const notificationBanner = document.getElementById('notificationBanner');
+    const notificationIcon = document.getElementById('notificationIcon');
+    const notificationTitle = document.getElementById('notificationTitle');
+    const notificationMessage = document.getElementById('notificationMessage');
+    const closeNotification = document.getElementById('closeNotification');
+    
+    // Popup elements
+    const centerPopup = document.getElementById('centerPopup');
+    const deleteCenterPopup = document.getElementById('deleteCenterPopup');
+    const addCenterLink = document.getElementById('addCenterLink');
+    const deleteCenterBtn = document.getElementById('deleteCenterBtn');
+    const newCenterName = document.getElementById('newCenterName');
+    const saveNewCenter = document.getElementById('saveNewCenter');
+    const cancelPopup = document.getElementById('cancelPopup');
+    const cancelDeletePopup = document.getElementById('cancelDeletePopup');
+    const centerList = document.getElementById('centerList');
+
+    // Global variables
+    let allVoters = [];
+    let allCenters = [];
+    let centersWithIds = [];
+    let notificationTimeout;
+
+    // নোটিফিকেশন দেখানোর ফাংশন
+    function showNotification(title, message, type = 'success') {
+      if (notificationTimeout) {
+        clearTimeout(notificationTimeout);
+      }
+      
+      let icon = 'fa-check';
+      if (type === 'error') {
+        icon = 'fa-exclamation-triangle';
+      } else if (type === 'warning') {
+        icon = 'fa-exclamation-circle';
+      } else if (type === 'info') {
+        icon = 'fa-info-circle';
+      } else if (type === 'delete') {
+        icon = 'fa-trash-can';
+      }
+      
+      notificationBanner.className = `notification-banner ${type}`;
+      notificationIcon.innerHTML = `<i class="fa-solid ${icon}"></i>`;
+      notificationTitle.textContent = title;
+      notificationMessage.textContent = message;
+      
+      notificationBanner.classList.add('show');
+      
+      notificationTimeout = setTimeout(() => {
+        notificationBanner.classList.remove('show');
+      }, 3000);
+    }
+
+    closeNotification.addEventListener('click', () => {
+      notificationBanner.classList.remove('show');
+      if (notificationTimeout) {
+        clearTimeout(notificationTimeout);
+      }
+    });
+
+    function toggleSidebar() {
+      sidebar.classList.toggle('open');
+      overlay.classList.toggle('show');
+    }
+
+    menuBtn.addEventListener('click', toggleSidebar);
+    overlay.addEventListener('click', toggleSidebar);
+
+    window.logout = function() {
+      showNotification('লগআউট', 'আপনি সফলভাবে লগআউট করেছেন', 'info');
+      setTimeout(() => {
+        alert('লগআউট করছি...');
+      }, 1000);
+    };
+
+    function changePage(pageId, title) {
+      bannerTitle.textContent = title;
+      document.title = title;
+
+      searchBar.style.display = 'none';
+      searchResults.style.display = 'none';
+      addVoterForm.style.display = 'none';
+      listContent.style.display = 'none';
+      contactContent.style.display = 'none';
+      voterDetailsContent.style.display = 'none';
+
+      if (pageId === 'dashboard') {
+        searchBar.style.display = 'block';
+        document.getElementById('voterStats').style.display = 'block';
+        loadDashboardData();
+      } else if (pageId === 'add-voter') {
+        addVoterForm.style.display = 'block';
+        document.getElementById('voterStats').style.display = 'none';
+        loadCentersFromFirebase();
+      } else if (pageId === 'voter-list') {
+        listContent.style.display = 'block';
+        document.getElementById('voterStats').style.display = 'none';
+        loadVoterListData();
+      } else if (pageId === 'contact') {
+        contactContent.style.display = 'block';
+        document.getElementById('voterStats').style.display = 'none';
+        showContactPage();
+      }
+
+      sidebar.classList.remove('open');
+      overlay.classList.remove('show');
+    }
+
+    document.querySelectorAll('.sidebar-item').forEach(item => {
+      item.addEventListener('click', () => {
+        const pageId = item.getAttribute('data-page');
+        const title = item.textContent.trim();
+        if (pageId) changePage(pageId, title);
+      });
+    });
+
+    function showContactPage() {
+      contactContent.innerHTML = `
+        <div class="contact-container">
+          <div class="contact-header">
+            <i class="fa-solid fa-headset"></i>
+            <h3>যোগাযোগ করুন</h3>
+            <p style="color:#666; margin-top:10px;">আমরা ২৪/৭ আপনার জন্য আছি</p>
+          </div>
+          
+          <div class="contact-info">
+            <div class="contact-item" onclick="window.location.href='tel:+8801322249829'">
+              <div class="contact-icon">
+                <i class="fa-solid fa-phone"></i>
+              </div>
+              <div class="contact-details">
+                <div class="label">ফোন (কল করতে ক্লিক করুন)</div>
+                <div class="value">+8801322249829</div>
+              </div>
+            </div>
+            
+            <div class="contact-item" onclick="window.location.href='mailto:support@voterapp.com'">
+              <div class="contact-icon">
+                <i class="fa-solid fa-envelope"></i>
+              </div>
+              <div class="contact-details">
+                <div class="label">ইমেইল (মেইল করতে ক্লিক করুন)</div>
+                <div class="value">shahinewaz6@gmail.com</div>
+              </div>
+            </div>
+            
+            <div class="contact-item" onclick="window.open('https://wa.me/8801322249829?text=আমার%20ভোটার%20অ্যাপ%20সম্পর্কে%20জানতে%20চাই', '_blank')">
+              <div class="contact-icon">
+                <i class="fa-brands fa-whatsapp"></i>
+              </div>
+              <div class="contact-details">
+                <div class="label">হোয়াটসঅ্যাপ (মেসেজ দিতে ক্লিক করুন)</div>
+                <div class="value">01322249829</div>
+              </div>
+            </div>
+            
+            <div class="contact-item" onclick="window.open('https://maps.google.com/?q=চট্টগ্রাম,+বাংলাদেশ', '_blank')">
+              <div class="contact-icon">
+                <i class="fa-solid fa-location-dot"></i>
+              </div>
+              <div class="contact-details">
+                <div class="label">ঠিকানা</div>
+                <div class="value">চট্টগ্রাম হালিশহর আগ্রাবাদ,ছোটপোল, বাংলাদেশ</div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="social-links">
+            <div class="social-link" onclick="window.open('https://www.facebook.com/profile.php?id=61584019408135', '_blank')"><i class="fa-brands fa-facebook-f"></i></div>
+            <div class="social-link" onclick="window.open('https://www.facebook.com/profile.php?id=61584019408135', '_blank')"><i class="fa-brands fa-facebook-messenger"></i></div>
+            <div class="social-link" onclick="window.open('https://wa.me/8801322249829', '_blank')"><i class="fa-brands fa-whatsapp"></i></div>
+            <div class="social-link" onclick="window.open('https://t.me/shahi_vai', '_blank')"><i class="fa-brands fa-telegram"></i></div>
+          </div>
+          
+          <p style="text-align:center; color:#999; font-size:0.9rem; margin-top:30px;">
+            জরুরী প্রয়োজনে কল করুন: <strong style="color:#1e40af; cursor:pointer;" onclick="window.location.href='tel:+8801322249829'">01322249829</strong>
+          </p>
+        </div>
+      `;
+    }
+
+    function showAddPopup() {
+      centerPopup.classList.add('show');
+      newCenterName.value = '';
+      newCenterName.focus();
+    }
+    
+    function hideAddPopup() {
+      centerPopup.classList.remove('show');
+    }
+    
+    function showDeletePopup() {
+      loadCenterListForDelete();
+      deleteCenterPopup.classList.add('show');
+    }
+    
+    function hideDeletePopup() {
+      deleteCenterPopup.classList.remove('show');
+    }
+    
+    addCenterLink.addEventListener('click', (e) => {
+      e.preventDefault();
+      showAddPopup();
+    });
+    
+    deleteCenterBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      showDeletePopup();
+    });
+    
+    cancelPopup.addEventListener('click', hideAddPopup);
+    cancelDeletePopup.addEventListener('click', hideDeletePopup);
+    
+    centerPopup.addEventListener('click', (e) => {
+      if (e.target === centerPopup) {
+        hideAddPopup();
+      }
+    });
+    
+    deleteCenterPopup.addEventListener('click', (e) => {
+      if (e.target === deleteCenterPopup) {
+        hideDeletePopup();
+      }
+    });
+    
+    async function loadCenterListForDelete() {
+      centerList.innerHTML = '<div class="loading-spinner"><i class="fa-solid fa-circle-notch"></i> লোড হচ্ছে...</div>';
+      
+      try {
+        const centersSnapshot = await db.collection('centers').get();
+        centersWithIds = [];
+        
+        centersSnapshot.forEach(doc => {
+          centersWithIds.push({
+            id: doc.id,
+            name: doc.data().name
+          });
+        });
+        
+        const votersSnapshot = await db.collection('voters').get();
+        const voters = [];
+        votersSnapshot.forEach(doc => {
+          voters.push(doc.data());
+        });
+        
+        const votersByCenter = {};
+        voters.forEach(voter => {
+          if (voter.center) {
+            if (!votersByCenter[voter.center]) {
+              votersByCenter[voter.center] = 0;
+            }
+            votersByCenter[voter.center]++;
+          }
+        });
+        
+        if (centersWithIds.length === 0) {
+          centerList.innerHTML = '<div style="text-align:center; padding:40px 20px;"><i class="fa-solid fa-school-circle-exclamation" style="font-size:3rem; color:#cbd5e1; margin-bottom:15px;"></i><p style="color:#64748b;">কোনো কেন্দ্র নেই। প্রথমে কেন্দ্র যোগ করুন।</p></div>';
+          return;
+        }
+        
+        let html = '';
+        centersWithIds.sort((a, b) => a.name.localeCompare(b.name));
+        
+        centersWithIds.forEach(center => {
+          const voterCount = votersByCenter[center.name] || 0;
+          const badgeClass = voterCount > 0 ? 'warning' : '';
+          const icon = voterCount > 0 ? 'fa-solid fa-users' : 'fa-solid fa-school';
+          
+          html += `
+            <div class="center-list-item">
+              <div class="center-list-info">
+                <div class="center-list-icon">
+                  <i class="${icon}"></i>
+                </div>
+                <div class="center-list-details">
+                  <div class="center-list-name">${center.name}</div>
+                  <span class="center-list-badge ${badgeClass}">
+                    <i class="fa-solid fa-user"></i> ${voterCount} জন ভোটার
+                  </span>
+                </div>
+              </div>
+              <button class="center-list-delete" 
+                onclick="deleteCenter('${center.id}', '${center.name}', ${voterCount})"
+                title="ডিলেট করুন">
+                <i class="fa-solid fa-trash-can"></i>
+              </button>
+            </div>
+          `;
+        });
+        
+        centerList.innerHTML = html;
+      } catch (error) {
+        console.error('Error loading centers:', error);
+        centerList.innerHTML = '<div style="text-align:center; padding:30px; color:#dc2626;"><i class="fa-solid fa-circle-exclamation" style="font-size:2.5rem; margin-bottom:10px;"></i><p>কেন্দ্র লোড করতে সমস্যা হয়েছে!</p></div>';
+      }
+    }
+    
+    window.deleteCenter = async function(centerId, centerName, voterCount) {
+      let confirmMessage = `আপনি কি "${centerName}" কেন্দ্রটি ডিলেট করতে চান?`;
+      
+      if (voterCount > 0) {
+        confirmMessage = `⚠️ সতর্কতা: এই কেন্দ্রে ${voterCount} জন ভোটার আছে!\n\nকেন্দ্রটি ডিলেট করলে ওই ভোটারদের তথ্যও মুছে যাবে!\n\nতবুও কি ডিলেট করতে চান?`;
+      }
+      
+      if (confirm(confirmMessage)) {
+        try {
+          if (voterCount > 0) {
+            const votersSnapshot = await db.collection('voters').where('center', '==', centerName).get();
+            const batch = db.batch();
+            votersSnapshot.forEach(doc => {
+              batch.delete(doc.ref);
+            });
+            await batch.commit();
+          }
+          
+          await db.collection('centers').doc(centerId).delete();
+          
+          let message = `"${centerName}" কেন্দ্রটি সফলভাবে ডিলেট হয়েছে!`;
+          if (voterCount > 0) {
+            message += ` সাথে ${voterCount} জন ভোটারের তথ্যও মুছে গেছে।`;
+          }
+          showNotification('কেন্দ্র ডিলেট সম্পন্ন ✅', message, 'delete');
+          
+          loadCenterListForDelete();
+          await loadCentersFromFirebase();
+          
+          if (listContent.style.display === 'block') {
+            loadVoterListData();
+          }
+          
+          if (document.getElementById('voterStats').style.display !== 'none') {
+            loadDashboardData();
+          }
+        } catch (error) {
+          console.error('Error deleting center:', error);
+          showNotification('ত্রুটি!', 'কেন্দ্র ডিলেট করতে সমস্যা হয়েছে!', 'error');
+        }
+      }
+    };
+
+    saveNewCenter.addEventListener('click', async () => {
+      const centerName = newCenterName.value.trim();
+      
+      if (!centerName) {
+        showNotification('সতর্কতা!', 'কেন্দ্রের নাম লিখুন!', 'warning');
+        return;
+      }
+      
+      try {
+        const centersSnapshot = await db.collection('centers').where('name', '==', centerName).get();
+        
+        if (!centersSnapshot.empty) {
+          showNotification('দুঃখিত!', 'এই কেন্দ্রের নাম আগে থেকেই আছে!', 'warning');
+          hideAddPopup();
+          return;
+        }
+        
+        await db.collection('centers').add({ name: centerName });
+        
+        await loadCentersFromFirebase();
+        
+        const options = Array.from(centerSelect.options);
+        const newOption = options.find(opt => opt.text === centerName);
+        if (newOption) {
+          centerSelect.value = newOption.value;
+        }
+        
+        showNotification('কেন্দ্র যোগ সম্পন্ন ', `"${centerName}" সফলভাবে যোগ হয়েছে!`, 'success');
+        hideAddPopup();
+      } catch (error) {
+        console.error('Error adding center:', error);
+        showNotification('ত্রুটি!', 'কেন্দ্র যোগ করতে সমস্যা হয়েছে!', 'error');
+      }
+    });
+
+    async function loadCentersFromFirebase() {
+      try {
+        const centersSnapshot = await db.collection('centers').get();
+        allCenters = [];
+        
+        centersSnapshot.forEach(doc => {
+          allCenters.push(doc.data().name);
+        });
+
+        centerSelect.innerHTML = '<option value="">কেন্দ্র সিলেক্ট করুন</option>';
+        allCenters.forEach(c => {
+          const opt = document.createElement('option');
+          opt.value = c;
+          opt.textContent = c;
+          centerSelect.appendChild(opt);
+        });
+      } catch (error) {
+        console.error('Error loading centers:', error);
+        showNotification('ত্রুটি!', 'কেন্দ্র লোড করতে সমস্যা হয়েছে!', 'error');
+      }
+    }
+
+    async function loadVoterListData() {
+      voterListDiv.innerHTML = '<div class="loading-spinner"><i class="fa-solid fa-circle-notch"></i> লোড হচ্ছে...</div>';
+      
+      try {
+        const centersSnapshot = await db.collection('centers').get();
+        const centers = [];
+        centersSnapshot.forEach(doc => {
+          centers.push(doc.data().name);
+        });
+        
+        const votersSnapshot = await db.collection('voters').get();
+        allVoters = [];
+        votersSnapshot.forEach(doc => {
+          const voterData = doc.data();
+          voterData.id = doc.id; // ডকুমেন্ট আইডি সংরক্ষণ করছি
+          allVoters.push(voterData);
+        });
+
+        displayVoterListWithCenters(centers);
+      } catch (error) {
+        console.error('Error loading data:', error);
+        voterListDiv.innerHTML = '<p style="color:#888; text-align:center;">ডাটা লোড করতে সমস্যা হয়েছে!</p>';
+        showNotification('ত্রুটি!', 'ভোটার লিস্ট লোড করতে সমস্যা!', 'error');
+      }
+    }
+
+    // ভোটার ডিটেলস দেখানোর ফাংশন
+    window.showVoterDetails = function(voterId) {
+      const voter = allVoters.find(v => v.id === voterId);
+      if (!voter) return;
+      
+      // সব কন্টেন্ট লুকাও
+      searchBar.style.display = 'none';
+      addVoterForm.style.display = 'none';
+      listContent.style.display = 'none';
+      contactContent.style.display = 'none';
+      document.getElementById('voterStats').style.display = 'none';
+      
+      // ডিটেলস কন্টেন্ট দেখাও
+      voterDetailsContent.style.display = 'block';
+      bannerTitle.textContent = 'ভোটারের বিস্তারিত';
+      
+      const genderIcon = voter.gender === 'পুরুষ' ? 'fa-person' : (voter.gender === 'মহিলা' ? 'fa-person-dress' : 'fa-people-group');
+      const genderClass = voter.gender === 'পুরুষ' ? 'male' : (voter.gender === 'মহিলা' ? 'female' : 'other');
+      
+      voterDetailsContent.innerHTML = `
+        <div class="details-container">
+          <div class="details-header">
+            <button class="back-btn" onclick="goBackToList()"><i class="fa-solid fa-arrow-left"></i></button>
+            <h2 style="color:#1e40af; margin:0;">ভোটার তথ্য</h2>
+          </div>
+          
+          <div class="details-avatar">
+            <i class="fa-solid ${genderIcon}"></i>
+          </div>
+          
+          <h3 style="text-align:center; color:#0f172a; margin:10px 0;">${voter.name}</h3>
+          
+          <div style="text-align:center; margin-bottom:25px;">
+            <span class="details-center-name"><i class="fa-solid fa-school"></i> ${voter.center}</span>
+          </div>
+          
+          <div class="details-row">
+            <div class="details-label"><i class="fa-solid fa-hashtag"></i> সিরিয়াল নং</div>
+            <div class="details-value">${voter.serial || 'N/A'}</div>
+          </div>
+          
+          <div class="details-row">
+            <div class="details-label"><i class="fa-solid fa-layer-group"></i> ওয়ার্ড নং</div>
+            <div class="details-value">${voter.word || 'N/A'}</div>
+          </div>
+          
+          <div class="details-row">
+            <div class="details-label"><i class="fa-regular fa-id-card"></i> ভোটার আইডি</div>
+            <div class="details-value">${voter.voterNo || 'N/A'}</div>
+          </div>
+          
+          <div class="details-row">
+            <div class="details-label"><i class="fa-solid fa-venus-mars"></i> লিঙ্গ</div>
+            <div class="details-value">
+              <span class="gender-tag ${genderClass}"><i class="fa-solid ${genderIcon}"></i> ${voter.gender}</span>
+            </div>
+          </div>
+          
+          <div class="details-row">
+            <div class="details-label"><i class="fa-solid fa-cake-candles"></i> জন্ম তারিখ</div>
+            <div class="details-value">${voter.dob || 'N/A'}</div>
+          </div>
+          
+          <div class="details-row">
+            <div class="details-label"><i class="fa-solid fa-phone"></i> মোবাইল</div>
+            <div class="details-value">${voter.mobile || 'N/A'}</div>
+          </div>
+          
+          <div class="details-row">
+            <div class="details-label"><i class="fa-solid fa-location-dot"></i> ঠিকানা</div>
+            <div class="details-value">${voter.address || 'N/A'}</div>
+          </div>
+          
+          <div class="action-buttons">
+            <button class="action-btn call-btn" onclick="window.location.href='tel:${voter.mobile}'">
+              <i class="fa-solid fa-phone"></i> কল করুন
+            </button>
+            <button class="action-btn whatsapp-btn" onclick="window.open('https://wa.me/88${voter.mobile}?text=${encodeURIComponent('ভোটার তথ্য সম্পর্কে জানতে চাই')}', '_blank')">
+              <i class="fa-brands fa-whatsapp"></i> হোয়াটসঅ্যাপ
+            </button>
+          </div>
+        </div>
+      `;
+    };
+
+    // ব্যাক বাটন ফাংশন
+    window.goBackToList = function() {
+      changePage('voter-list', 'ভোটার লিস্ট দেখুন');
+    };
+
+    function displayVoterListWithCenters(centers) {
+      if (centers.length === 0) {
+        voterListDiv.innerHTML = '<p style="color:#888; text-align:center;">কোনো কেন্দ্র যোগ করা হয়নি। প্রথমে কেন্দ্র যোগ করুন।</p>';
+        return;
+      }
+
+      let html = `
+        <div class="voter-list-title">
+          <h2><i class="fa-solid fa-school"></i> কেন্দ্রের নাম গুলো</h2>
+          <p>মোট ${centers.length} টি কেন্দ্র</p>
+        </div>
+      `;
+      
+      voterListDiv.innerHTML = html;
+
+      centers.sort();
+
+      centers.forEach(center => {
+        const centerVoters = allVoters.filter(v => v.center === center);
+
+        const item = document.createElement('div');
+        item.className = 'center-item';
+
+        const header = document.createElement('div');
+        header.className = 'center-header';
+        header.innerHTML = `${center} (${centerVoters.length} জন) <i class="fa-solid fa-chevron-down"></i>`;
+
+        const content = document.createElement('div');
+        content.className = 'center-content';
+
+        if (centerVoters.length === 0) {
+          content.innerHTML = `
+            <div class="empty-center">
+              <i class="fa-solid fa-info-circle"></i>
+              এই কেন্দ্রে এখনো কোনো ভোটার যোগ করা হয়নি।
+            </div>
+          `;
+        } else {
+          // প্রতিটি ভোটারের জন্য আলাদা কার্ড তৈরি
+          centerVoters.forEach(voter => {
+            const genderIcon = voter.gender === 'পুরুষ' ? 'fa-person' : (voter.gender === 'মহিলা' ? 'fa-person-dress' : 'fa-people-group');
+            const genderClass = voter.gender === 'পুরুষ' ? 'male' : (voter.gender === 'মহিলা' ? 'female' : 'other');
+            
+            const card = document.createElement('div');
+            card.className = 'voter-card';
+            card.onclick = () => showVoterDetails(voter.id);
+            
+            card.innerHTML = `
+              <div class="voter-card-header">
+                <div class="serial-word">
+                  <span class="serial-badge"><i class="fa-solid fa-hashtag"></i> ${voter.serial || 'N/A'}</span>
+                  <span class="word-badge"><i class="fa-solid fa-layer-group"></i> ওয়ার্ড: ${voter.word || 'N/A'}</span>
+                </div>
+                <span class="voter-id-badge"><i class="fa-regular fa-id-card"></i> ${voter.voterNo || 'N/A'}</span>
+              </div>
+              
+              <div class="voter-card-name">
+                <i class="fa-solid fa-user"></i> ${voter.name || 'নাম নেই'}
+                <span class="gender-tag ${genderClass}"><i class="fa-solid ${genderIcon}"></i> ${voter.gender || 'N/A'}</span>
+              </div>
+              
+              <div class="voter-card-contact">
+                <span><i class="fa-solid fa-phone"></i> ${voter.mobile || 'N/A'}</span>
+                <span><i class="fa-solid fa-location-dot"></i> ${voter.address || 'ঠিকানা নেই'}</span>
+              </div>
+            `;
+            
+            content.appendChild(card);
+          });
+        }
+
+        item.appendChild(header);
+        item.appendChild(content);
+
+        header.addEventListener('click', () => {
+          item.classList.toggle('open');
+        });
+
+        voterListDiv.appendChild(item);
+      });
+    }
+
+    async function loadDashboardData() {
+      try {
+        const votersSnapshot = await db.collection('voters').get();
+        allVoters = [];
+        
+        votersSnapshot.forEach(doc => {
+          const voterData = doc.data();
+          voterData.id = doc.id;
+          allVoters.push(voterData);
+        });
+
+        updateStats();
+      } catch (error) {
+        console.error('Error loading dashboard data:', error);
+        showNotification('ত্রুটি!', 'ড্যাশবোর্ড ডাটা লোড করতে সমস্যা!', 'error');
+      }
+    }
+
+    // আপডেটেড স্ট্যাটিস্টিকস ফাংশন - শুধু সংখ্যা দেখায়, গ্রাফ নেই
+    function updateStats() {
+      const total = allVoters.length;
+      
+      if (total === 0) {
+        maleCount.textContent = '০';
+        femaleCount.textContent = '০';
+        otherCount.textContent = '০';
+        totalVoters.textContent = 'মোট ভোটার: ০ জন';
+        return;
+      }
+
+      const male = allVoters.filter(v => v.gender === 'পুরুষ').length;
+      const female = allVoters.filter(v => v.gender === 'মহিলা').length;
+      const other = allVoters.filter(v => v.gender === 'অন্যান্য').length;
+
+      // বাংলা সংখ্যায় কনভার্ট
+      maleCount.textContent = male.toString().replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]);
+      femaleCount.textContent = female.toString().replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]);
+      otherCount.textContent = other.toString().replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]);
+      
+      totalVoters.textContent = `মোট ভোটার: ${total.toString().replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d])} জন`;
+    }
+
+    voterForm.addEventListener('submit', async function(e) {
+      e.preventDefault();
+
+      const voter = {
+        word: document.getElementById('word').value,
+        serial: document.getElementById('serial').value,
+        name: document.getElementById('name').value.trim(),
+        gender: document.getElementById('gender').value,
+        dob: document.getElementById('dob').value,
+        voterNo: document.getElementById('voterNo').value,
+        mobile: document.getElementById('mobile').value,
+        address: document.getElementById('address').value,
+        center: document.getElementById('center').value,
+        timestamp: firebase.firestore.FieldValue.serverTimestamp()
+      };
+
+      if (!voter.name || !voter.gender || !voter.center) {
+        showNotification('সতর্কতা!', 'নাম, লিঙ্গ এবং কেন্দ্র অবশ্যই দিতে হবে!', 'warning');
+        return;
+      }
+
+      try {
+        await db.collection('voters').add(voter);
+        
+        voterForm.reset();
+        
+        showNotification('ভোটার সেভ সম্পন্ন ', `${voter.name} সফলভাবে যোগ হয়েছে!`, 'success');
+        
+        await loadCentersFromFirebase();
+      } catch (error) {
+        console.error('Error saving voter:', error);
+        showNotification('ত্রুটি!', 'ভোটার সংরক্ষণ করতে সমস্যা হয়েছে!', 'error');
+      }
+    });
+
+    function performSearch() {
+      const searchTerm = searchInput.value.toLowerCase().trim();
+      
+      if (searchTerm === '') {
+        searchResults.style.display = 'none';
+        return;
+      }
+
+      const results = allVoters.filter(voter => {
+        return (
+          (voter.name && voter.name.toLowerCase().includes(searchTerm)) ||
+          (voter.voterNo && voter.voterNo.toLowerCase().includes(searchTerm)) ||
+          (voter.mobile && voter.mobile.includes(searchTerm))
+        );
+      });
+
+      if (results.length === 0) {
+        searchResults.innerHTML = `
+          <div class="no-results">
+            <i class="fa-regular fa-face-frown"></i>
+            <p>কোনো ফলাফল পাওয়া যায়নি</p>
+            <small>"${searchInput.value}" এর সাথে মিলে এমন কোনো ভোটার নেই</small>
+          </div>
+        `;
+        searchResults.style.display = 'block';
+        return;
+      }
+
+      let html = '<h3 style="margin-bottom:15px; color:#1e40af;">সার্চ ফলাফল:</h3>';
+      results.forEach(voter => {
+        const highlightedName = voter.name.replace(new RegExp(searchTerm, 'gi'), match => `<span class="highlight">${match}</span>`);
+        html += `
+          <div class="search-result-item" onclick="showVoterDetails('${voter.id}')">
+            <div class="result-name">${highlightedName}</div>
+            <div class="result-details">
+              <span><i class="fa-regular fa-id-card"></i> ${voter.voterNo || 'N/A'}</span>
+              <span><i class="fa-solid fa-phone"></i> ${voter.mobile || 'N/A'}</span>
+              <span><i class="fa-solid fa-location-dot"></i> ${voter.center}</span>
+            </div>
+          </div>
+        `;
+      });
+
+      searchResults.innerHTML = html;
+      searchResults.style.display = 'block';
+    }
+
+    searchBtn.addEventListener('click', performSearch);
+    searchInput.addEventListener('keyup', (e) => {
+      if (e.key === 'Enter') {
+        performSearch();
+      } else if (searchInput.value.trim() === '') {
+        searchResults.style.display = 'none';
+      } else {
+        performSearch();
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!searchBar.contains(e.target) && !searchResults.contains(e.target)) {
+        searchResults.style.display = 'none';
+      }
+    });
+
+    changePage('dashboard', 'Dashboard');
+  </script>
+</body>
+</html>
